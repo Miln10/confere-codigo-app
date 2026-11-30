@@ -67,6 +67,17 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("https://miln10.github.io/confere-o-codigo/")
     }
 
+    // CORRIGIDO (30/11/2026): depois de ler uma nota com o localizador, o site abre a ConfirmActivity
+    // por cima (ver NativeBridge.openConfirm). Quando o entregador volta de lá, o WebView NÃO dispara
+    // visibilitychange sozinho — é só outra Activity do mesmo app cobrindo a tela, não uma troca de aba
+    // de navegador — então o site nunca saberia que voltamos, e o leitor ficava morto até fechar e
+    // reabrir o app inteiro. onResume cobre tanto essa volta quanto o app voltando de segundo plano
+    // em geral; o site ignora a chamada sem erro se a página ainda não carregou ou já está lendo.
+    override fun onResume() {
+        super.onResume()
+        webView.evaluateJavascript("window.ccResumeScanning && window.ccResumeScanning();", null)
+    }
+
     override fun onBackPressed() {
         if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
